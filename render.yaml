@@ -2,19 +2,15 @@ services:
   - type: web
     name: drivehaus
     runtime: node
-    plan: starter
-    buildCommand: npm install && npm run build
+    plan: free
+    buildCommand: npm install --include=dev && npm run build && npm run db:setup
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: drivehaus-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_FILE
-        value: /var/data/vehicle_rental.sqlite
+        value: ./server/database/vehicle_rental.sqlite
       - key: CLIENT_ORIGIN
         value: https://drivehaus.onrender.com
       - key: JWT_SECRET
