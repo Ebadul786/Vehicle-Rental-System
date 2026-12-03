@@ -1,0 +1,26 @@
+{
+  "name": "vehicle-rental-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "db:init": "node database/init.js",
+    "db:seed": "node database/seed.js",
+    "db:setup": "npm run db:init && npm run db:seed",
+    "db:test": "node database/smoke-test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.1",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.4.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

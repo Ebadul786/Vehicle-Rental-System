@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { getDatabase } from '../database/database.js';
+import { requireRole } from '../middleware/auth.middleware.js';
+import { HttpError, handleSqliteError } from '../services/http-error.js';
+const router=Router(),db=getDatabase();
+const query=`SELECT p.*,b.booking_code,b.customer_id FROM payments p JOIN bookings b ON b.id=p.booking_id`;
+router.get('/mine',requireRole('customer','admin'),(req,res)=>{const rows=db.prepare(`${query} WHERE b.customer_id=? ORDER BY p.created_at DESC`).all(req.user.id);res.json({data:rows});});
+router.get('/',requireRole('admin'),(_req,res)=>res.json({data:db.prepare(`${query} ORDER BY p.created_at DESC`).all()}));
+router.post('/',requireRole('customer'),(req,res)=>{const {booking_id,payment_method}=req.body;if(!booking_id||!['cash','upi','card'].includes(payment_method))throw new HttpError(400,'booking_id and a valid payment_method (cash, upi, card) are required');const booking=db.prepare("SELECT * FROM bookings WHERE id=? AND customer_id=? AND status='confirmed'").get(Number(booking_id),req.user.id);if(!booking)throw new HttpError(404,'Confirmed booking not found');const ref=`PAY-${Date.now()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;try{const result=db.prepare(`INSERT INTO payments(payment_reference,booking_id,amount,payment_method,payment_status,transaction_reference,is_simulated,paid_at) VALUES(?,?,?,?, 'paid', ?,1,strftime('%Y-%m-%dT%H:%M:%fZ','now'))`).run(ref,booking.id,booking.total_amount,payment_method,`DEMO-${ref}`);res.status(201).json({message:'Demo payment recorded. No real money was charged.',data:db.prepare('SELECT * FROM payments WHERE id=?').get(result.lastInsertRowid)});}catch(e){handleSqliteError(e);}});
+router.patch('/:id/status',requireRole('admin'),(req,res)=>{const {payment_status}=req.body;if(!['pending','paid','failed','refunded'].includes(payment_status))throw new HttpError(400,'Invalid payment status');const result=db.prepare('UPDATE payments SET payment_status=?,updated_at=strftime(\'%Y-%m-%dT%H:%M:%fZ\',\'now\') WHERE id=?').run(payment_status,Number(req.params.id));if(!result.changes)throw new HttpError(404,'Payment not found');res.json({data:db.prepare('SELECT * FROM payments WHERE id=?').get(Number(req.params.id))});});
+export default router;

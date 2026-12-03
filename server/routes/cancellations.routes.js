@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { getDatabase } from '../database/database.js';
+import { requireRole } from '../middleware/auth.middleware.js';
+import { HttpError, handleSqliteError } from '../services/http-error.js';
+const router=Router(),db=getDatabase();
+const select=`SELECT c.*,b.booking_code,b.status AS booking_status,b.total_amount,u.full_name AS customer_name FROM cancellations c JOIN bookings b ON b.id=c.booking_id JOIN users u ON u.id=c.requested_by`;
+router.get('/mine',requireRole('customer','admin'),(req,res)=>res.json({data:db.prepare(`${select} WHERE c.requested_by=? ORDER BY c.requested_at DESC`).all(req.user.id)}));
+router.get('/',requireRole('admin'),(_req,res)=>res.json({data:db.prepare(`${select} ORDER BY c.requested_at DESC`).all()}));
+router.post('/',requireRole('customer'),(req,res)=>{const {booking_id,reason}=req.body;if(!booking_id||!reason||String(reason).trim().length<3)throw new HttpError(400,'booking_id and a cancellation reason (at least 3 characters) are required');try{const result=db.prepare("INSERT INTO cancellations(booking_id,requested_by,reason) SELECT id,?,? FROM bookings WHERE id=? AND customer_id=? AND status IN ('pending','confirmed')").run(req.user.id,String(reason).trim().slice(0,500),Number(booking_id),req.user.id);if(!result.changes)throw new HttpError(409,'Booking not found, not owned by you, or not eligible for cancellation');res.status(201).json({message:'Cancellation request submitted',data:db.prepare(`${select} WHERE c.id=?`).get(result.lastInsertRowid)});}catch(e){handleSqliteError(e);}});
+router.patch('/:id/review',requireRole('admin'),(req,res)=>{const {decision,admin_response='',refund_amount=0}=req.body;if(!['approved','rejected'].includes(decision))throw new HttpError(400,'decision must be approved or rejected');const result=db.prepare("UPDATE cancellations SET cancellation_status=?,admin_response=?,refund_amount=?,reviewed_by=?,reviewed_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND cancellation_status='pending'").run(decision,String(admin_response).slice(0,1000),Math.max(0,Number(refund_amount)||0),req.user.id,Number(req.params.id));if(!result.changes)throw new HttpError(409,'Cancellation not found or already reviewed');res.json({message:'Cancellation reviewed',data:db.prepare(`${select} WHERE c.id=?`).get(Number(req.params.id))});});
+export default router;

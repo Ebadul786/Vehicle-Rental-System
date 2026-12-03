@@ -1,0 +1,28 @@
+{
+  "name": "vehicle-rental-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack Vehicle Rental Management System",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c cyan,green \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "dev:client": "npm run dev --workspace=client",
+    "dev:server": "npm run dev --workspace=server",
+    "build": "npm run build --workspace=client",
+    "start": "npm run start --workspace=server",
+    "db:init": "npm run db:init --workspace=server",
+    "db:seed": "npm run db:seed --workspace=server",
+    "db:setup": "npm run db:setup --workspace=server",
+    "db:test": "npm run db:test --workspace=server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
