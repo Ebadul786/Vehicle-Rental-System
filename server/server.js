@@ -34,7 +34,12 @@ const app = express();
 
 app.disable('x-powered-by');
 app.use(helmet());
-const allowedOrigins = env.clientOrigin.split(',').map((origin) => origin.trim()).filter(Boolean);
+const allowedOrigins = [env.clientOrigin, process.env.RENDER_EXTERNAL_URL]
+  .filter(Boolean)
+  .join(',')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 app.use(cors({
   origin(origin, callback) {
     // Same-origin requests and server-to-server requests may not send Origin.
@@ -48,9 +53,11 @@ app.use(authenticate);
 app.use('/api/auth', authRoutes);
 if (env.nodeEnv !== 'test') app.use(morgan('dev'));
 
-app.get('/', (_req, res) => {
-  res.json({ name: 'Vehicle Rental Management API', status: 'running' });
-});
+if (!(env.nodeEnv === 'production' && fs.existsSync(clientDist))) {
+  app.get('/', (_req, res) => {
+    res.json({ name: 'Vehicle Rental Management API', status: 'running' });
+  });
+}
 app.use('/api/health', healthRoutes);
 app.use('/api/vehicles', vehiclesRoutes);
 app.use('/api/bookings', bookingsRoutes);

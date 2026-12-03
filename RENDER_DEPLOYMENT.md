@@ -4,17 +4,17 @@ This phase prepares the existing React + Vite frontend and Express + SQLite API 
 
 ## Important: persistent SQLite storage
 
-The included `render.yaml` uses a paid Render Starter web service with a 1 GB persistent disk mounted at `/var/data`. The database is configured at `/var/data/vehicle_rental.sqlite`. Do not remove the disk or change the database path unless you have migrated/backed up the data.
+The included `render.yaml` uses Render's **free** web service. The build step also runs `npm run db:setup`, so every deploy starts with the schema and the demo data (admin `admin@drivehaus.in` / `Admin@123`). The database file is `server/database/vehicle_rental.sqlite`.
 
-A Render service without a persistent disk uses an ephemeral filesystem. SQLite data stored there can be lost during deploys, restarts, or instance replacement. Do not use this SQLite configuration for a free web service if you need to keep registrations/bookings. For a free-tier deployment, migrate the database to a supported managed database (for example PostgreSQL) before deploying.
+The free plan has no persistent disk, so registrations and bookings made on the live site are lost when the service restarts, sleeps or is redeployed, and the demo data comes back. That is fine for a demo. To keep data, switch to a paid plan, add a disk (for example mounted at `/var/data`) and set `DATABASE_FILE=/var/data/vehicle_rental.sqlite`.
 
 ## Deploy with Blueprint (recommended)
 
 1. Push the complete Phase 6 project to a GitHub repository. Include `render.yaml`; do not commit `.env`, `node_modules`, or a real SQLite database.
 2. In Render, choose **New + → Blueprint** and connect the repository.
-3. Review the service named `drivehaus`. The blueprint provisions the web service, health check, generated `JWT_SECRET`, and persistent disk.
-4. Change `CLIENT_ORIGIN` to the exact public URL Render assigns if it differs from `https://drivehaus.onrender.com` (no trailing slash).
-5. Deploy. Build command: `npm install && npm run build`; start command: `npm start`.
+3. Review the service named `drivehaus`. The blueprint provisions the free web service, health check and generated `JWT_SECRET`.
+4. The server also accepts its own Render URL (`RENDER_EXTERNAL_URL`), so `CLIENT_ORIGIN` only needs changing for a custom domain.
+5. Deploy. Build command: `npm install --include=dev && npm run build && npm run db:setup`; start command: `npm start`.
 6. Open `https://YOUR-SERVICE.onrender.com/api/health`. It should return JSON with `status: "ok"` and `database: "connected"`.
 7. Open the service root URL. The DRIVEHAUS React website should load. Test registration, login, vehicle listing, and a test booking before sharing the site.
 
@@ -25,17 +25,17 @@ If creating the service manually:
 - **Type:** Web Service
 - **Runtime:** Node
 - **Root Directory:** leave blank (repository root)
-- **Build Command:** `npm install && npm run build`
+- **Build Command:** `npm install --include=dev && npm run build && npm run db:setup`
 - **Start Command:** `npm start`
 - **Health Check Path:** `/api/health`
-- **Disk:** mount path `/var/data`, at least 1 GB
+- **Instance type:** Free
 
 Environment variables:
 
 | Key | Value |
 |---|---|
 | `NODE_ENV` | `production` |
-| `DATABASE_FILE` | `/var/data/vehicle_rental.sqlite` |
+| `DATABASE_FILE` | `./server/database/vehicle_rental.sqlite` |
 | `CLIENT_ORIGIN` | `https://YOUR-SERVICE.onrender.com` |
 | `JWT_SECRET` | Generate a unique secret of at least 32 characters; keep it private |
 | `JWT_EXPIRES_IN` | `1d` (optional; default is `1d`) |
