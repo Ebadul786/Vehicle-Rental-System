@@ -94,31 +94,31 @@ function runSeed() {
 
   const vehicles = [
     {
-      vehicleName: 'Mercedes-Benz C-Class', brand: 'Mercedes-Benz', model: 'C-Class',
-      registrationNumber: 'WB-DRH-1001', category: 'Luxury Cars', manufacturingYear: 2024,
-      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 5,
-      pricePerDay: 6500, description: 'Premium executive sedan with a refined interior.',
+      vehicleName: 'Mercedes-AMG GT', brand: 'Mercedes-AMG', model: 'GT',
+      registrationNumber: 'WB-DRH-1001', category: 'Sports Cars', manufacturingYear: 2024,
+      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 2,
+      pricePerDay: 14500, description: 'A hand-built V8 grand tourer with a dramatic presence.',
       imageUrl: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=85',
     },
     {
-      vehicleName: 'BMW 3 Series', brand: 'BMW', model: '3 Series',
+      vehicleName: 'BMW 5 Series', brand: 'BMW', model: '5 Series',
       registrationNumber: 'WB-DRH-1002', category: 'Luxury Cars', manufacturingYear: 2023,
-      fuelType: 'Diesel', transmissionType: 'Automatic', seatingCapacity: 5,
+      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 5,
       pricePerDay: 6200, description: 'Sporty luxury sedan for comfortable city and highway drives.',
       imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=85',
     },
     {
-      vehicleName: 'Porsche 718 Cayman', brand: 'Porsche', model: '718 Cayman',
-      registrationNumber: 'WB-DRH-1003', category: 'Sports Cars', manufacturingYear: 2024,
-      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 2,
-      pricePerDay: 12500, description: 'A focused mid-engine sports car with unmistakable character.',
+      vehicleName: 'Porsche Panamera', brand: 'Porsche', model: 'Panamera',
+      registrationNumber: 'WB-DRH-1003', category: 'Luxury Cars', manufacturingYear: 2024,
+      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 4,
+      pricePerDay: 12500, description: 'A four-door grand tourer with unmistakable Porsche character.',
       imageUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85',
     },
     {
-      vehicleName: 'Range Rover Evoque', brand: 'Land Rover', model: 'Evoque',
+      vehicleName: 'Honda CR-V', brand: 'Honda', model: 'CR-V',
       registrationNumber: 'WB-DRH-1004', category: 'SUVs', manufacturingYear: 2023,
-      fuelType: 'Diesel', transmissionType: 'Automatic', seatingCapacity: 5,
-      pricePerDay: 7800, description: 'Premium compact SUV with a confident road presence.',
+      fuelType: 'Petrol', transmissionType: 'Automatic', seatingCapacity: 5,
+      pricePerDay: 4800, description: 'A capable, spacious SUV that is ready for any road.',
       imageUrl: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=85',
     },
     {
@@ -132,7 +132,7 @@ function runSeed() {
       vehicleName: 'Tata Nexon EV', brand: 'Tata', model: 'Nexon EV',
       registrationNumber: 'WB-DRH-1006', category: 'Electric Vehicles', manufacturingYear: 2024,
       fuelType: 'Electric', transmissionType: 'Automatic', seatingCapacity: 5,
-      pricePerDay: 3200, description: 'Quiet electric SUV for efficient urban travel.',
+      pricePerDay: 3200, description: 'Quiet electric SUV for efficient urban travel, with fast charging.',
       imageUrl: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1200&q=85',
     },
   ];

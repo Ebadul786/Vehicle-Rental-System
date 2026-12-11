@@ -33,7 +33,12 @@ initializeDatabase(database);
 const app = express();
 
 app.disable('x-powered-by');
-app.use(helmet());
+// Vehicle photos are hosted on external HTTPS image hosts (Unsplash), so allow them in the CSP.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { 'img-src': ["'self'", 'data:', 'https:'] },
+  },
+}));
 const allowedOrigins = [env.clientOrigin, process.env.RENDER_EXTERNAL_URL]
   .filter(Boolean)
   .join(',')
@@ -44,7 +49,8 @@ app.use(cors({
   origin(origin, callback) {
     // Same-origin requests and server-to-server requests may not send Origin.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Origin is not allowed by CORS'));
+    // Unknown origins get no CORS headers (the browser blocks them) instead of a 500 error page.
+    return callback(null, false);
   },
 }));
 app.use(express.json({ limit: '1mb' }));
