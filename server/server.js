@@ -16,6 +16,7 @@ import reportsRoutes from './routes/reports.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import { authenticate } from './middleware/auth.middleware.js';
 import { getDatabase, initializeDatabase } from './database/database.js';
+import { seedIfEmpty } from './database/seed-data.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(currentDir, '..');
@@ -29,6 +30,11 @@ const database = getDatabase();
 
 // Ensure the persistent SQLite schema exists before accepting API requests.
 initializeDatabase(database);
+
+// A new or wiped database gets the demo accounts and data, so the site is never empty.
+if (process.env.SEED_DEMO_DATA !== 'false' && seedIfEmpty(database)) {
+  console.log('Empty database: demo data added (admin@drivehaus.in, customer@drivehaus.in).');
+}
 
 const app = express();
 

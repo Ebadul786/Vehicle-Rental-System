@@ -6,7 +6,7 @@ This phase prepares the existing React + Vite frontend and Express + SQLite API 
 
 The included `render.yaml` uses Render's **free** web service. The build step also runs `npm run db:setup`, so every deploy starts with the schema and the demo data (admin `admin@drivehaus.in` / `Admin@123`). The database file is `server/database/vehicle_rental.sqlite`.
 
-The free plan has no persistent disk, so registrations and bookings made on the live site are lost when the service restarts, sleeps or is redeployed, and the demo data comes back. That is fine for a demo. To keep data, switch to a paid plan, add a disk (for example mounted at `/var/data`) and set `DATABASE_FILE=/var/data/vehicle_rental.sqlite`.
+The free plan has no persistent disk, so registrations and bookings made on the live site are lost when the service restarts, sleeps or is redeployed, and the demo data comes back. That is fine for a demo. The server also fills an empty or missing database with the demo data when it starts, so the demo accounts are always there (set `SEED_DEMO_DATA=false` to turn this off). To keep data, switch to a paid plan, add a disk (for example mounted at `/var/data`) and set `DATABASE_FILE=/var/data/vehicle_rental.sqlite`.
 
 ## Deploy with Blueprint (recommended)
 
