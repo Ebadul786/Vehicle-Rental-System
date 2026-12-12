@@ -11,7 +11,9 @@ const pick = (body) => Object.fromEntries(fields.filter(k => body[k] !== undefin
 router.get('/', (req,res) => {
   const { search='', category, minPrice, maxPrice, sort='newest', availability='available', page='1', limit='12' } = req.query;
   const p = Math.max(1, Number(page)||1), take = Math.min(50, Math.max(1, Number(limit)||12));
-  const where = ['availability_status = @availability']; const params = { availability };
+  // availability=all lists every vehicle (used by the admin screen); the public site only sees available ones.
+  const where = ['1=1']; const params = {};
+  if (availability !== 'all') { where.push('availability_status = @availability'); params.availability = availability; }
   if (category) { where.push('category = @category'); params.category=category; }
   if (search.trim()) { where.push('(vehicle_name LIKE @search OR brand LIKE @search OR model LIKE @search)'); params.search=`%${search.trim()}%`; }
   if (minPrice !== undefined) { where.push('price_per_day >= @minPrice'); params.minPrice=Number(minPrice); }

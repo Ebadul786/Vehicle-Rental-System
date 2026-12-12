@@ -92,9 +92,11 @@ app.use((_req, res) => {
 });
 
 app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(error.status || 500).json({
-    message: env.nodeEnv === 'production' ? 'Internal server error' : error.message,
+  const status = error.status || 500;
+  if (status >= 500) console.error(error);
+  // Client errors (4xx) carry a message meant for the user; only hide unexpected server errors.
+  res.status(status).json({
+    message: status < 500 || env.nodeEnv !== 'production' ? error.message : 'Internal server error',
   });
 });
 
