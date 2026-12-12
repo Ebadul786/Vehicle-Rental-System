@@ -16,6 +16,7 @@ import reportsRoutes from './routes/reports.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import { authenticate } from './middleware/auth.middleware.js';
 import { getDatabase, initializeDatabase } from './database/database.js';
+import { seedIfEmpty } from './database/seed-data.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(currentDir, '..');
@@ -30,10 +31,20 @@ const database = getDatabase();
 // Ensure the persistent SQLite schema exists before accepting API requests.
 initializeDatabase(database);
 
+// A new or wiped database gets the demo accounts and data, so the site is never empty.
+if (process.env.SEED_DEMO_DATA !== 'false' && seedIfEmpty(database)) {
+  console.log('Empty database: demo data added (admin@drivehaus.in, customer@drivehaus.in).');
+}
+
 const app = express();
 
 app.disable('x-powered-by');
-app.use(helmet());
+// Vehicle photos are hosted on external HTTPS image hosts (Unsplash), so allow them in the CSP.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: { 'img-src': ["'self'", 'data:', 'https:'] },
+  },
+}));
 const allowedOrigins = [env.clientOrigin, process.env.RENDER_EXTERNAL_URL]
   .filter(Boolean)
   .join(',')
@@ -44,7 +55,8 @@ app.use(cors({
   origin(origin, callback) {
     // Same-origin requests and server-to-server requests may not send Origin.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Origin is not allowed by CORS'));
+    // Unknown origins get no CORS headers (the browser blocks them) instead of a 500 error page.
+    return callback(null, false);
   },
 }));
 app.use(express.json({ limit: '1mb' }));
@@ -86,9 +98,11 @@ app.use((_req, res) => {
 });
 
 app.use((error, _req, res, _next) => {
-  console.error(error);
-  res.status(error.status || 500).json({
-    message: env.nodeEnv === 'production' ? 'Internal server error' : error.message,
+  const status = error.status || 500;
+  if (status >= 500) console.error(error);
+  // Client errors (4xx) carry a message meant for the user; only hide unexpected server errors.
+  res.status(status).json({
+    message: status < 500 || env.nodeEnv !== 'production' ? error.message : 'Internal server error',
   });
 });
 

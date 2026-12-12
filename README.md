@@ -16,7 +16,7 @@ npm run dev
 Frontend: `http://localhost:5173`  
 API health: `http://localhost:5000/api/health`
 
-Demo credentials (for local seeded database only):
+Demo credentials (the server adds these automatically when it starts with an empty database; set `SEED_DEMO_DATA=false` to turn that off):
 - Admin: `admin@drivehaus.in` / `Admin@123`
 - Customer: `customer@drivehaus.in` / `Customer@123`
 
